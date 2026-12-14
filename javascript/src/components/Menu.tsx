@@ -258,12 +258,13 @@ class Menu extends React.Component<MenuProps, MenuState> {
               ClimateNA is a user-friendly application that locally downscales historical and future climate from
               various baseline gridded climate data into scale-free point estimates of climate values for the entire
               continent of North America. It also calculates a large number of biologically relevant climate variables.
-              The SST uses sixteen temperature- and precipitation-related variables as determined for two 30-year
-              normals for past climates (1961 – 1990 and 1981-2010) and three 30-year normals for future climates (2011
-              – 2040, 2041 – 2070, and 2071 – 2100). For the three future climates, the SST allows the user to make
-              assumptions about future emission scenarios (relative concentration pathways) of RCP 4.5 or RCP 8.5. The
-              climate projections are based on an ensemble of the average projections from fifteen climate models from
-              the Coupled Model Intercomparison Project phase 5 (CMIP5) database of the 5th IPCC Assessment Report.`}
+              The SST uses sixteen temperature- and precipitation-related variables as determined for three 30-year
+              normals for past climates (1961 – 1990, 1981 - 2010, and 1991 - 202) and three 30-year normals for future 
+              climates (2011 – 2040, 2041 – 2070, and 2071 – 2100). For the three future climates, the SST allows the 
+              user to make assumptions about future emission scenarios (Shared Socioeconomic Pathways) of SSP245, 
+              SSP370, or SSP585. The climate projections are based on an ensemble of the average projections from 
+              fifteen climate models from the Coupled Model Intercomparison Project phase 5 (CMIP5) database of the 5th 
+              IPCC Assessment Report.`}
             </p>
             <p>
               {jt`Using the climate estimates for each grid point on a map, the SST determines the climatic distances
