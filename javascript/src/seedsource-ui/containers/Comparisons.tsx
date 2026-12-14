@@ -2,7 +2,7 @@ import React from 'react'
 import { connect, ConnectedProps } from 'react-redux'
 import stringify from 'csv-stringify'
 import { t, c } from 'ttag'
-import parse from 'csv-parse'
+import { parse, CsvError } from 'csv-parse'
 import { UserSite } from '../reducers/runConfiguration'
 import {
   addUserSite,
@@ -121,58 +121,62 @@ function Comparisons({
 
             reader.onload = e => {
               if (e.target?.result) {
-                parse(e.target.result as string, { columns: true }, (err, rows: [{ [key: string]: string }]) => {
-                  if (err) {
-                    setCSVError(err.message)
-                    setProcessingCSV(false)
-                  } else {
-                    if (!rows.length) {
-                      setCSVError(t`The file is empty.`)
+                parse(
+                  e.target.result as string,
+                  { columns: true },
+                  (err: CsvError | undefined, rows: { [key: string]: string }[]) => {
+                    if (err) {
+                      setCSVError(err.message)
                       setProcessingCSV(false)
-                      return
-                    }
-
-                    const columns = Object.keys(rows[0])
-                    const xCol = columns.find(name =>
-                      ['x', 'lon', 'long', 'longitude', 'longitud'].includes(name.toLowerCase().trim()),
-                    )
-                    const yCol = columns.find(name =>
-                      ['y', 'lat', 'latitude', 'latitud'].includes(name.toLowerCase().trim()),
-                    )
-                    const elevationCol = columns.find(name =>
-                      ['elevation', 'elev', 'altitude', 'alt'].includes(name.toLowerCase().trim()),
-                    )
-                    const labelCol = columns.find(name => ['name', 'label'].includes(name.toLowerCase().trim()))
-
-                    if (!(xCol && yCol)) {
-                      setCSVError(t`The CSV has no latitude and/or longitude column.`)
-                      setProcessingCSV(false)
-                      return
-                    }
-
-                    const sites = rows.map(row => {
-                      const site = {
-                        latlon: {
-                          lat: Number.parseFloat(row[yCol]),
-                          lon: Number.parseFloat(row[xCol]),
-                        },
-                      } as { latlon: { lat: number; lon: number; elevation?: number }; label: string }
-
-                      if (elevationCol && row[elevationCol]) {
-                        site.latlon.elevation = Number.parseFloat(row[elevationCol])
+                    } else {
+                      if (!rows.length) {
+                        setCSVError(t`The file is empty.`)
+                        setProcessingCSV(false)
+                        return
                       }
 
-                      if (labelCol) {
-                        site.label = row[labelCol]
+                      const columns = Object.keys(rows[0])
+                      const xCol = columns.find(name =>
+                        ['x', 'lon', 'long', 'longitude', 'longitud'].includes(name.toLowerCase().trim()),
+                      )
+                      const yCol = columns.find(name =>
+                        ['y', 'lat', 'latitude', 'latitud'].includes(name.toLowerCase().trim()),
+                      )
+                      const elevationCol = columns.find(name =>
+                        ['elevation', 'elev', 'altitude', 'alt'].includes(name.toLowerCase().trim()),
+                      )
+                      const labelCol = columns.find(name => ['name', 'label'].includes(name.toLowerCase().trim()))
+
+                      if (!(xCol && yCol)) {
+                        setCSVError(t`The CSV has no latitude and/or longitude column.`)
+                        setProcessingCSV(false)
+                        return
                       }
 
-                      return site
-                    })
+                      const sites = rows.map(row => {
+                        const site = {
+                          latlon: {
+                            lat: Number.parseFloat(row[yCol]),
+                            lon: Number.parseFloat(row[xCol]),
+                          },
+                        } as { latlon: { lat: number; lon: number; elevation?: number }; label: string }
 
-                    onAddUserSites(sites, userSitesCount)
-                    setProcessingCSV(false)
-                  }
-                })
+                        if (elevationCol && row[elevationCol]) {
+                          site.latlon.elevation = Number.parseFloat(row[elevationCol])
+                        }
+
+                        if (labelCol) {
+                          site.label = row[labelCol]
+                        }
+
+                        return site
+                      })
+
+                      onAddUserSites(sites, userSitesCount)
+                      setProcessingCSV(false)
+                    }
+                  },
+                )
               }
             }
 
@@ -234,7 +238,8 @@ function Comparisons({
                   <td>{`${site.lat.toFixed(2)}, ${site.lon.toFixed(2)}`}</td>
                   <td>
                     {site.elevation
-                      ? `${Math.round(site.elevation / 0.3048)} ${c("Abbreviation of 'feet' (measurement)").t`ft`} (${Math.round(site.elevation)} ${c("Abbreviation of 'meters'").t`m`})`
+                      ? `${Math.round(site.elevation / 0.3048)} ${c("Abbreviation of 'feet' (measurement)")
+                          .t`ft`} (${Math.round(site.elevation)} ${c("Abbreviation of 'meters'").t`m`})`
                       : c('Not Applicable').t`N/A`}
                   </td>
                   <td>
