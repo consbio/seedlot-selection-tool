@@ -11,7 +11,7 @@ webservers:
       ansible_user: ec2-user
 EOF
 
-ansible-playbook deploy.yml --inventory=inventory.yml --connection=local
-ansible-playbook post_deploy.yml --inventory=inventory.yml --connection=local
+ansible-playbook deploy.yml --inventory=inventory.yml --connection=local --verbose
+ansible-playbook post_deploy.yml --inventory=inventory.yml --connection=local --verbose
 
 rm -Rf /home/sst/build
